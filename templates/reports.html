@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Water Leakage System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; color: #e0e6ed;
+            display: flex; height: 100vh; overflow: hidden;
+            background: linear-gradient(-45deg, #0b131e, #1a2a3a, #101c2b, #0f2027);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(91, 158, 225, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(91, 158, 225, 0.8); }
+
+        .sidebar {
+            width: 260px; 
+            background: rgba(20, 26, 35, 0.7); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex; flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px; font-weight: 600; font-size: 1.3rem; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-links { list-style: none; padding: 0; margin: 20px 0; display: flex; flex-direction: column; height: 100%; }
+        .nav-links li { 
+            padding: 16px 25px; cursor: pointer; color: #8b9eb5; 
+            display: flex; align-items: center; gap: 15px; font-size: 1.05rem;
+            transition: all 0.3s ease;
+        }
+        .nav-links li.active { 
+            background: linear-gradient(90deg, rgba(91, 158, 225, 0.15), transparent); 
+            color: #ffffff; border-left: 4px solid #5b9ee1; 
+        }
+        .nav-links li:hover:not(.active) { 
+            background: rgba(255, 255, 255, 0.03); color: white; padding-left: 30px;
+        }
+
+        .main-content { flex: 1; padding: 30px 40px; overflow-y: auto; }
+        
+        .header-actions { margin-bottom: 25px; }
+        .header-actions h2 { margin: 0; font-size: 1.8rem; font-weight: 600; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+        .large-card {
+            background: rgba(30, 38, 50, 0.5); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        
+        th { 
+            background: rgba(15, 20, 28, 0.6); 
+            color: #8b9eb5; 
+            font-weight: 600; 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+        }
+        th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+        
+        tr { transition: all 0.3s ease; }
+        tr:hover { background: rgba(255, 255, 255, 0.04); }
+        tr:last-child td { border-bottom: none; }
+        
+        .crit { color: #ff6b6b; font-weight: 600; text-shadow: 0 0 10px rgba(255, 107, 107, 0.3); }
+        .warn { color: #f0ad4e; font-weight: 600; text-shadow: 0 0 10px rgba(240, 173, 78, 0.3); }
+        .ack { color: #5b9ee1; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span style="color:#5b9ee1; font-size: 1.8rem; text-shadow: 0 0 10px rgba(91,158,225,0.5);">💧</span> Smart Water
+        </div>
+        <ul class="nav-links">
+            <li onclick="window.location.href='/dashboard'">🎛️ Dashboard</li>
+            <li class="active">📄 Incident Reports</li>
+            <li style="margin-top: auto;" onclick="window.location.href='/'">🚪 Logout</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header-actions">
+            <h2>System Incident Logs</h2>
+        </div>
+        
+        <div class="large-card">
+            <table id="logs-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Location</th>
+                        <th>Inlet Flow (L/min)</th>
+                        <th>Outlet Flow (L/min)</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function fetchLogs() {
+            fetch('/api/logs')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#logs-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    data.reverse().forEach(log => {
+                        let severityClass = log.Severity.includes('CRITICAL') ? 'crit' : 'warn';
+                        let statusClass = log.Status === 'Acknowledged' ? 'ack' : '';
+                        
+                        let row = `<tr>
+                            <td>${log.Timestamp}</td>
+                            <td>${log.Location}</td>
+                            <td>${log.Inlet_Flow}</td>
+                            <td>${log.Outlet_Flow}</td>
+                            <td class="${severityClass}">${log.Severity}</td>
+                            <td class="${statusClass}">${log.Status}</td>
+                        </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                });
+        }
+        
+        fetchLogs();
+        setInterval(fetchLogs, 5000);
+    </script>
+</body>
+</html>

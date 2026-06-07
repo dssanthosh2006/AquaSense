@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password - Water Leakage System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(-45deg, #0b131e, #1a2a3a, #101c2b, #0f2027);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #e0e6ed;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .container {
+            animation: slideUpFade 0.8s ease-out forwards;
+        }
+
+        @keyframes slideUpFade {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-card {
+            background: rgba(30, 38, 50, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            width: 360px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card p {
+            color: #8b9eb5;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            background-color: rgba(15, 20, 28, 0.7);
+            border-radius: 8px;
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #2a3545;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: #f0ad4e;
+            box-shadow: 0 0 10px rgba(240, 173, 78, 0.2);
+        }
+
+        .input-group input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            width: 100%;
+            margin-left: 12px;
+            font-size: 1.05rem;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f0ad4e, #d89634);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(240, 173, 78, 0.3);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(240, 173, 78, 0.5);
+        }
+
+        .btn-login:active {
+            transform: translateY(1px);
+        }
+
+        .register-link {
+            margin-top: 25px;
+            font-size: 0.95rem;
+            color: #8b9eb5;
+        }
+
+        .register-link a {
+            color: #5b9ee1;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .register-link a:hover {
+            color: #8bbdf0;
+            text-shadow: 0 0 8px rgba(91, 158, 225, 0.5);
+        }
+
+        #msg-box {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.95rem;
+            color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <center>
+        <div class="container">
+            <div class="header-title">
+                <h1><span
+                        style="color:#5b9ee1; font-size: 2.2rem; text-shadow: 0 0 15px rgba(91, 158, 225, 0.6);">💧</span>
+                    Water Leakage Management</h1>
+            </div>
+
+            <div class="login-card">
+                <h2>Reset Password</h2>
+                <p>Enter your email address and we'll send you a link to reset your password.</p>
+
+                <div id="msg-box">Reset link sent! Redirecting...</div>
+
+                <div class="input-group">
+                    📧 <input type="email" id="resetEmail" placeholder="Email Address">
+                </div>
+
+                <button class="btn-login" onclick="sendReset()">Send Reset Link</button>
+
+                <div class="register-link">
+                    Remember your password? <a href="/">Back to Login</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function sendReset() {
+                let email = document.getElementById("resetEmail").value;
+                if (email !== "") {
+                    let msg = document.getElementById("msg-box");
+                    msg.style.display = "block";
+                    setTimeout(() => {
+                        window.location.href = "/";
+                    }, 3000);
+                }
+            }
+        </script>
+    </center>
+</body>
+
+</html>

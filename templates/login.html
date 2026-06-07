@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Water Leakage System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0; 
+            background: linear-gradient(-45deg, #0b131e, #1a2a3a, #101c2b, #0f2027);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; color: #e0e6ed;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            animation: slideUpFade 0.8s ease-out forwards;
+        }
+
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-title { text-align: center; margin-bottom: 30px; }
+        .header-title h1 { 
+            font-size: 2.2rem; margin: 0; display: flex; align-items: center; 
+            justify-content: center; gap: 12px; letter-spacing: 1px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        
+        .login-card {
+            background: rgba(30, 38, 50, 0.6); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 40px; border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
+            width: 360px; 
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .login-card h2 { 
+            text-align: center; margin-top: 0; margin-bottom: 25px; 
+            font-weight: 600; font-size: 1.5rem; letter-spacing: 0.5px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px; background-color: rgba(15, 20, 28, 0.7); 
+            border-radius: 8px; padding: 14px 15px; display: flex; 
+            align-items: center; border: 1px solid #2a3545;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group:focus-within {
+            border-color: #5b9ee1;
+            box-shadow: 0 0 10px rgba(91, 158, 225, 0.2);
+        }
+
+        .input-group input {
+            background: transparent; border: none; outline: none; 
+            color: white; width: 100%; margin-left: 12px; font-size: 1.05rem;
+        }
+        
+        .options { 
+            display: flex; justify-content: space-between; 
+            font-size: 0.9rem; margin-bottom: 25px; 
+        }
+        .options label { cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .options a { color: #5b9ee1; text-decoration: none; transition: 0.3s; }
+        .options a:hover { color: #8bbdf0; text-shadow: 0 0 8px rgba(91, 158, 225, 0.5); }
+        
+        .btn-login {
+            width: 100%; padding: 14px; 
+            background: linear-gradient(135deg, #5b9ee1, #2c6eb5);
+            border: none; border-radius: 8px; color: white; 
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; 
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(44, 110, 181, 0.4);
+        }
+        .btn-login:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(91, 158, 225, 0.6);
+        }
+        .btn-login:active { transform: translateY(1px); }
+
+        #error-message {
+            color: #ff6b6b; background-color: rgba(255, 107, 107, 0.1); 
+            padding: 12px; border-radius: 6px; text-align: center; 
+            margin-bottom: 20px; display: none; font-size: 0.95rem; 
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <center>
+    <div class="container">
+        <div class="header-title">
+            <h1><span style="color:#5b9ee1; font-size: 2.2rem; text-shadow: 0 0 15px rgba(91, 158, 225, 0.6);">💧</span> Water Leakage Management</h1>
+        </div>
+
+        <div class="login-card">
+            <h2>System Login</h2>
+            
+            <div id="error-message">Invalid Username or Password!</div>
+            
+            <div class="input-group">
+                👤 <input type="text" id="usernameInput" placeholder="Username">
+            </div>
+            
+            <div class="input-group">
+                🔒 <input type="password" id="passwordInput" placeholder="Password">
+            </div>
+
+            <div class="options">
+                <label><input type="checkbox" checked> Remember me</label>
+                <a href="/forgot">Forgot password?</a>
+            </div>
+
+            <button class="btn-login" onclick="attemptLogin()">Login</button>
+        </div>
+    </div>
+
+    <script>
+        function attemptLogin() {
+            let user = document.getElementById("usernameInput").value;
+            let pass = document.getElementById("passwordInput").value;
+            let errorBox = document.getElementById("error-message");
+
+            if (user === "Admin" && pass === "password123") {
+                window.location.href = '/dashboard';
+            } else {
+                errorBox.style.display = "block";
+                document.getElementById("passwordInput").value = "";
+            }
+        }
+    </script>
+    </center>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Dashboard - Water Leakage System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: #e0e6ed;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #0b131e, #1a2a3a, #101c2b, #0f2027);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            transition: border-top 0.3s ease;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(91, 158, 225, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(91, 158, 225, 0.8);
+        }
+
+        .sidebar {
+            width: 260px;
+            background: rgba(20, 26, 35, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .nav-links li {
+            padding: 16px 25px;
+            cursor: pointer;
+            color: #8b9eb5;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links li.active {
+            background: linear-gradient(90deg, rgba(91, 158, 225, 0.15), transparent);
+            color: #ffffff;
+            border-left: 4px solid #5b9ee1;
+        }
+
+        .nav-links li:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            padding-left: 30px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header-actions h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-test {
+            padding: 10px 18px;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-Major {
+            background: linear-gradient(135deg, #f0ad4e, #d89634);
+            box-shadow: 0 4px 15px rgba(240, 173, 78, 0.3);
+        }
+
+        .btn-critical {
+            background: linear-gradient(135deg, #d9534f, #c9302c);
+            box-shadow: 0 4px 15px rgba(217, 83, 79, 0.3);
+        }
+
+        .btn-test:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-test:active {
+            transform: translateY(1px);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card,
+        .large-card {
+            background: rgba(30, 38, 50, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card {
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 20, 28, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-info h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: #8b9eb5;
+            font-weight: 500;
+        }
+
+        .card-info p {
+            margin: 5px 0 0 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .card-info span {
+            font-size: 1.1rem;
+            color: #8b9eb5;
+            font-weight: 400;
+        }
+
+        .large-card {
+            padding: 25px;
+            height: 420px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .large-card h3 {
+            margin-top: 0;
+            color: #e0e6ed;
+            font-weight: 600;
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background: rgba(30, 38, 50, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            width: 450px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-top: 5px solid #d9534f;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn-ack {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-weight: 600;
+            background: #2a3545;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-ack:hover {
+            background: #3a485d;
+        }
+
+        .alert-details {
+            background: rgba(15, 20, 28, 0.6);
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 15px;
+        }
+
+        .alert-details p {
+            margin: 8px 0;
+            color: #8b9eb5;
+            font-size: 1.05rem;
+        }
+
+        .alert-details strong {
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span style="color:#5b9ee1; font-size: 1.8rem; text-shadow: 0 0 10px rgba(91,158,225,0.5);">💧</span> Smart
+            Water
+        </div>
+        <ul class="nav-links">
+            <li class="active">🎛️ Dashboard</li>
+            <li onclick="window.location.href='/reports'">📄 Incident Reports</li>
+            <li style="margin-top: auto;" onclick="window.location.href='/'">🚪 Logout</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+
+        <div class="header-actions">
+            <h2>System Overview</h2>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn-test btn-critical" onclick="showAlert('Zone 1 (Main Pipe)', 'Critical Flow Loss')">🚨
+                    Test Critical</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-icon" style="color: #5b9ee1; box-shadow: inset 0 0 15px rgba(91,158,225,0.2);">💧</div>
+                <div class="card-info">
+                    <h3>Current Flow Rate</h3>
+                    <p id="live-flow">0.0 <span>L/min</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon" style="color: #d9534f; box-shadow: inset 0 0 15px rgba(217,83,79,0.2);">⚠️</div>
+                <div class="card-info">
+                    <h3>Flow Anomalies</h3>
+                    <p style="color: #ff6b6b; text-shadow: 0 0 10px rgba(255,107,107,0.3);" id="leak-count">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="large-card">
+            <h3>Water Flow Rate Graph (Live)</h3>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; position: relative;">
+                <canvas id="flowChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="leakAlert">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-header">
+                <span id="modalIcon"
+                    style="background: #d9534f; color: white; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 0 15px rgba(217,83,79,0.5);">!</span>
+                Huge FLOW ANOMALY DETECTED
+            </div>
+            <p style="color: #e0e6ed; font-size: 1.1rem; margin-top: 0; line-height: 1.5;">An abnormal water flow has
+                been detected by the machine learning algorithm.</p>
+
+            <div class="alert-details">
+                <p>Location: <strong id="alert-location">--</strong></p>
+                <p>Time Detected: <strong id="alert-time">--</strong></p>
+                <p>Severity: <strong id="alert-severity" style="color: #d9534f;">--</strong></p>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-ack" onclick="closeAlert()">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('flowChart').getContext('2d');
+        const flowChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'Inlet Flow (L/min)',
+                        data: [],
+                        borderColor: '#5b9ee1',
+                        backgroundColor: 'rgba(91, 158, 225, 0.15)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#5b9ee1',
+                        pointBorderColor: 'transparent',
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Outlet Flow (L/min)',
+                        data: [],
+                        borderColor: '#f0ad4e',
+                        backgroundColor: 'rgba(240, 173, 78, 0.15)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#f0ad4e',
+                        pointBorderColor: 'transparent',
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 25,
+                        grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                        ticks: { color: '#8b9eb5', font: { family: "'Segoe UI', sans-serif" } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#8b9eb5', font: { family: "'Segoe UI', sans-serif" } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: '#e0e6ed', font: { family: "'Segoe UI', sans-serif", size: 12 }, usePointStyle: true, boxWidth: 8 }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(20, 26, 35, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#e0e6ed',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: true,
+                        usePointStyle: true
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                }
+            }
+        });
+
+        window.offlineAlertShown = false;
+
+        function updateDashboard() {
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+
+                    if (data.severity === "DEVICE OFFLINE") {
+                        document.body.style.borderTop = "10px solid #d9534f";
+                        if (!window.offlineAlertShown) {
+                            alert("🚨 CRITICAL: ESP32 Hardware is Offline or Disconnected!");
+                            window.offlineAlertShown = true;
+                        }
+                    } else {
+                        document.body.style.borderTop = "none";
+                        window.offlineAlertShown = false;
+                    }
+
+                    document.getElementById('live-flow').innerHTML = data.inlet + ' <span>L/min</span>';
+
+                    flowChart.data.labels.push(data.timestamp);
+                    flowChart.data.datasets[0].data.push(data.inlet);
+                    flowChart.data.datasets[1].data.push(data.outlet);
+
+                    if (flowChart.data.labels.length > 15) {
+                        flowChart.data.labels.shift();
+                        flowChart.data.datasets[0].data.shift();
+                        flowChart.data.datasets[1].data.shift();
+                    }
+                    flowChart.update();
+
+                    if (data.status === -1) {
+                        showAlert(data.location, data.severity);
+                    }
+                });
+        }
+
+        function showAlert(location, severity) {
+            let now = new Date();
+            document.getElementById('alert-time').innerText = now.toLocaleTimeString();
+            document.getElementById('alert-location').innerText = location;
+
+            let severityText = document.getElementById('alert-severity');
+            severityText.innerText = severity;
+
+            let modalBox = document.getElementById('modalBox');
+            let modalIcon = document.getElementById('modalIcon');
+
+            if (severity.toLowerCase().includes('Major')) {
+                modalBox.style.borderTop = "5px solid #f0ad4e";
+                modalIcon.style.background = "#f0ad4e";
+                modalIcon.style.boxShadow = "0 0 15px rgba(240, 173, 78, 0.5)";
+                severityText.style.color = "#f0ad4e";
+            } else {
+                modalBox.style.borderTop = "5px solid #d9534f";
+                modalIcon.style.background = "#d9534f";
+                modalIcon.style.boxShadow = "0 0 15px rgba(217, 83, 79, 0.5)";
+                severityText.style.color = "#d9534f";
+            }
+
+            let currentCount = parseInt(document.getElementById('leak-count').innerText) || 0;
+            document.getElementById('leak-count').innerText = currentCount + 1;
+
+            document.getElementById('leakAlert').style.display = 'flex';
+        }
+
+        function closeAlert() {
+            document.getElementById('leakAlert').style.display = 'none';
+            fetch('/api/acknowledge', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ location: document.getElementById('alert-location').innerText })
+            });
+        }
+
+        setInterval(updateDashboard, 3000);
+    </script>
+
+</body>
+
+</html>
